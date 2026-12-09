@@ -1,7 +1,6 @@
 import enum
-from collections.abc import Awaitable, Callable
 from datetime import datetime
-from typing import Any, overload
+from typing import Any
 from uuid import UUID
 
 import httpx2
@@ -147,56 +146,9 @@ async def login_with_xbox(xbl_access_token: str) -> MinecraftProfile:
 
         async def login(xbl_access_token: str) -> MinecraftProfile:
             """Start the lengthy authorization process."""
-            return await compose(
-                xbl_access_token,
-                auth_xbl,
-                auth_xsts,
-                auth_minecraft_from_xbox,
-                get_minecraft_profile,
-            )
+            auth = await auth_xbl(xbl_access_token)
+            auth = await auth_xsts(auth)
+            auth = await auth_minecraft_from_xbox(auth)
+            return await get_minecraft_profile(auth)
 
         return await login(xbl_access_token)
-
-
-@overload
-async def compose[T1, T2](
-    payload: T1,
-    func1: Callable[[T1], Awaitable[T2]],
-    /,
-) -> T2: ...
-
-
-@overload
-async def compose[T1, T2, T3](
-    payload: T1,
-    func1: Callable[[T1], Awaitable[T2]],
-    func2: Callable[[T2], Awaitable[T3]],
-    /,
-) -> T3: ...
-
-
-@overload
-async def compose[T1, T2, T3, T4](
-    payload: T1,
-    func1: Callable[[T1], Awaitable[T2]],
-    func2: Callable[[T2], Awaitable[T3]],
-    func3: Callable[[T3], Awaitable[T4]],
-    /,
-) -> T4: ...
-
-
-@overload
-async def compose[T1, T2, T3, T4, T5](
-    payload: T1,
-    func1: Callable[[T1], Awaitable[T2]],
-    func2: Callable[[T2], Awaitable[T3]],
-    func3: Callable[[T3], Awaitable[T4]],
-    func4: Callable[[T4], Awaitable[T5]],
-    /,
-) -> T5: ...
-
-
-async def compose(payload: Any, *funcs: Callable[[Any], Awaitable[Any]]) -> Any:
-    for func in funcs:
-        payload = await func(payload)
-    return payload
