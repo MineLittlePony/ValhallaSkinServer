@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 from litestar.di import NamedDependency
-from sqlalchemy import between, func, select, update
+from sqlalchemy import between, func, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from sqlalchemy.sql.functions import current_timestamp
@@ -139,19 +139,26 @@ class CRUD:
         )
 
     async def get_or_create_user(self, uuid: UUID, name: str) -> models.User:
-        user = await self.get_user_by_uuid(uuid)
-        if user is None:
-            await self._clear_duplicate_names(name)
-            user = models.User(uuid=uuid, name=name)
-            self.db.add(user)
+        conn = await self.db.connection()
+        match conn.dialect.name:
+            case "postgresql":
+                from sqlalchemy.dialects.postgresql import insert
+            case "sqlite":
+                from sqlalchemy.dialects.sqlite import insert
+            case dialect:
+                raise RuntimeError(f"unsupported dialect: {dialect!r}")
 
-            await self.db.commit()
-        elif user.name != name:
-            await self._clear_duplicate_names(name)
-            user.name = name
-
-            await self.db.commit()
-
+        result = await self.db.execute(
+            insert(models.User)
+            .values(name=name, uuid=uuid)
+            .on_conflict_do_update(
+                index_elements=[models.User.uuid],
+                set_={models.User.name: name},
+            )
+            .returning(models.User)
+        )
+        user = result.scalar_one()
+        await self.db.commit()
         await self.db.refresh(user)
         return user
 
@@ -162,12 +169,12 @@ class CRUD:
         return results.scalar()
 
     async def put_upload(self, user: models.User, texture_hash: str) -> models.Upload:
-        upload = models.Upload(
-            hash=texture_hash,
-            user_id=user.id,
+        result = await self.db.execute(
+            insert(models.Upload)
+            .values(hash=texture_hash, user_id=user.id)
+            .returning(models.Upload)
         )
-        self.db.add(upload)
-        return upload
+        return result.scalar_one()
 
     async def put_texture(
         self,
@@ -185,8 +192,8 @@ class CRUD:
             .values({models.Texture.end_time: datetime.now(UTC)}),
         )
         if upload:
-            self.db.add(
-                models.Texture(
+            await self.db.execute(
+                insert(models.Texture).values(
                     user_id=user.id,
                     upload_id=upload.id,
                     tex_type=tex_type,
