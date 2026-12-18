@@ -13,12 +13,14 @@ dependencies = [
     "authlib>=1.9.1",
     "boto3>=1.36.6",
     "httpx2>=2.9.1",
-    "litestar[jwt,pydantic,sqlalchemy,standard,valkey]>=2.25.0",
+    "litestar[jwt,pydantic,sqlalchemy,valkey]>=2.25.0",
     "pathlib-abc>=0.5.2",
     "pillow>=11.1.0",
     "psycopg[binary]>=3.2.4",
     "pydantic-settings>=2.7.1",
     "sentry-sdk>=2.73.0",
+    "zttp>=0.0.36",
+    "zuvloop>=0.0.22",
 ]
 
 [project.urls]
@@ -28,8 +30,6 @@ repository = "https://github.com/MineLittlePony/ValhallaSkinServer"
 dev = [
     "pre-commit>=4.1.0",
     "tomlkit>=0.15.1",
-    # TODO: Move to main dependencies once http2 becomes standard in uvicorn
-    "zttp>=0.0.34",
 ]
 lint = [
     "boto3-stubs[s3,sts]>=1.36.6",
