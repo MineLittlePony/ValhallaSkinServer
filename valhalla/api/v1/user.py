@@ -25,7 +25,7 @@ use the **Get multiple user textures** (`/api/v1/bulk_textures`) endpoint.
     dependencies={
         "crud": Provide(CRUD, sync_to_thread=False),
     },
-    cache=True,
+    cache=5,
     exclude_from_auth=True,
 )
 async def get_user_textures_by_uuid(
@@ -57,6 +57,7 @@ fetching the textures.
     dependencies={
         "crud": Provide(CRUD, sync_to_thread=False),
     },
+    cache=60,
     exclude_from_auth=True,
 )
 async def get_user_textures_by_name(
