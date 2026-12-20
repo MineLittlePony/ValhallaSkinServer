@@ -27,12 +27,12 @@ FROM python_base
 COPY --from=builder /app /app
 
 ENV PATH=$PATH:/app/.venv/bin \
-    UVICORN_HTTP2=1 \
     LITESTAR_APP=valhalla.app:create_app
 
 # default port, heroku can override this
 ENV PORT=8080
 CMD litestar db upgrade --no-prompt && \
-    litestar run \
+    uvicorn ${LITESTAR_APP} \
     --host 0.0.0.0 \
-    --port $PORT
+    --port $PORT \
+    --http2
