@@ -10,3 +10,21 @@ This is an alternative skin server for Minecraft. It has a few benefits over
 In order to take advantage of this server, [a client mod](https://github.com/MineLittlePony/HDSkins) is required.
 
 See the [Scalar docs](https://skins.minelittlepony-mod.com/docs) for details on endpoints.
+
+## Developing
+
+### HTTP2 Support
+
+Since Java client defaults to using http2 and doesn't support upgrade requests, trying to send requests will fail. HTTP2 support is supported in Uvicorn but needs to be manually enabled.
+
+To enable it, run one of the following commands.
+
+#### Using the `litestar` command
+```sh
+UVICORN_HTTP2=1 litestar run
+```
+
+#### Using the `uvicorn` command
+```sh
+uvicorn app:app --http2
+```

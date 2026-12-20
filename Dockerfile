@@ -27,6 +27,7 @@ FROM python_base
 COPY --from=builder /app /app
 
 ENV PATH=$PATH:/app/.venv/bin \
+    UVICORN_HTTP2=1 \
     LITESTAR_APP=valhalla.app:create_app
 
 # default port, heroku can override this
