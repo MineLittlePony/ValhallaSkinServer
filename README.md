@@ -21,10 +21,10 @@ To enable it, run one of the following commands.
 
 #### Using the `litestar` command
 ```sh
-UVICORN_HTTP2=1 litestar run
+UVICORN_HTTP=zttp UVICORN_HTTP2=1 litestar run
 ```
 
 #### Using the `uvicorn` command
 ```sh
-uvicorn app:app --http2
+uvicorn app:app --http=zttp --http2
 ```

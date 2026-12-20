@@ -35,4 +35,5 @@ CMD litestar db upgrade --no-prompt && \
     uvicorn ${LITESTAR_APP} \
     --host 0.0.0.0 \
     --port $PORT \
-    --http2
+    --http2 \
+    --http zttp
