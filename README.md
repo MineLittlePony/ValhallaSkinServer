@@ -15,8 +15,7 @@ See the [Scalar docs](https://skins.minelittlepony-mod.com/docs) for details on 
 
 ### HTTP2 Support
 
-Since Java client defaults to using http2, trying to send requests will fail. HTTP2 support is experimental in
-uvicorn and requires the `zttp` library, which is part of the project dev dependencies.
+Since Java client defaults to using http2 and doesn't support upgrade requests, trying to send requests will fail. HTTP2 support is supported in Uvicorn but needs to be manually enabled.
 
 To enable it, run one of the following commands.
 
