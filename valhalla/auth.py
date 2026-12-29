@@ -1,9 +1,8 @@
-from typing import cast
+from typing import Any, cast
 from uuid import UUID
 
 from advanced_alchemy.config import SQLAlchemyAsyncConfig
 from advanced_alchemy.extensions.litestar import SQLAlchemyPlugin
-from authlib.oidc.core import UserInfo
 from litestar import Request
 from litestar.connection import ASGIConnection
 from litestar.exceptions import PermissionDeniedException
@@ -32,7 +31,7 @@ def token_from_user(request: Request, user: User) -> str:
     return jwt.create_token(str(user.uuid))
 
 
-async def login_with_xbox_userinfo(request: Request, token: UserInfo) -> User:
+async def login_with_xbox_userinfo(request: Request, token: dict[str, Any]) -> User:
     try:
         profile = await login_with_xbox(str(token["access_token"]))
     except XboxLoginError as e:

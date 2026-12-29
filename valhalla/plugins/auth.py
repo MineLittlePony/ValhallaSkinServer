@@ -4,7 +4,6 @@ from typing import Any, Protocol, TypedDict, override
 from uuid import UUID
 
 from authlib.integrations.base_client import OAuthError
-from authlib.oidc.core import UserInfo
 from litestar import Litestar, Request, Response, Router, get, status_codes
 from litestar.config.app import AppConfig
 from litestar.exceptions import PermissionDeniedException
@@ -28,7 +27,7 @@ class OAuthConfig[UserT: BaseUser = BaseUser]:
     client_secret: str
     client_kwargs: dict[str, str] | None
 
-    retrieve_user_info: Callable[[Request, UserInfo], Awaitable[UserT]]
+    retrieve_user_info: Callable[[Request, dict[str, Any]], Awaitable[UserT]]
 
     # route definitions
     route_prefix: str = ""
