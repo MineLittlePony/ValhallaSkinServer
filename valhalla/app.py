@@ -18,7 +18,7 @@ from litestar.openapi.plugins import (
     StoplightRenderPlugin,
     SwaggerRenderPlugin,
 )
-from litestar.openapi.spec import License
+from litestar.openapi.spec import License, Server
 from litestar.plugins.pydantic import PydanticPlugin
 from litestar.response import Redirect
 from litestar.security.jwt import JWTCookieAuth
@@ -35,6 +35,7 @@ from .github import github_url
 from .logging import init_logger
 from .middleware.https_redirect import HttpsRedirectMiddleware
 from .models import Base, User
+from .openapi import JsonPrefixedRenderPlugin
 from .plugins.auth import OAuthConfig, OAuthPlugin
 
 
@@ -156,6 +157,7 @@ def create_app(config: Settings | None = None) -> Litestar:
             title="Valhalla Skin Server",
             version=".".join(valhalla.__version__.split(".")[:2]),
             description=valhalla.__usage__,
+            servers=[Server("/api/v1")],
             license=License(
                 name="GNU Affero General Public License",
                 identifier="AGPL-3.0-only",
@@ -167,6 +169,7 @@ def create_app(config: Settings | None = None) -> Litestar:
                 RedocRenderPlugin(version="v2.4.0"),
                 StoplightRenderPlugin(),
                 SwaggerRenderPlugin(),
+                JsonPrefixedRenderPlugin(),
             ],
         ),
         compression_config=CompressionConfig("gzip"),
