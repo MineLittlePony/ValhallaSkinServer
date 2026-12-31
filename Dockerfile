@@ -32,6 +32,8 @@ ENV PATH=$PATH:/app/.venv/bin \
 # default port, heroku can override this
 ENV PORT=8080
 CMD litestar db upgrade --no-prompt && \
-    litestar run \
+    uvicorn ${LITESTAR_APP} \
     --host 0.0.0.0 \
-    --port $PORT
+    --port $PORT \
+    --http2 \
+    --http zttp
